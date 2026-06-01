@@ -144,6 +144,23 @@ function init3DViewer() {
   groundMesh.receiveShadow = true;
   scene.add(groundMesh);
 
+  // --- HDRI Environment ---
+  if (typeof THREE.RGBELoader !== 'undefined') {
+    new THREE.RGBELoader()
+      .setDataType(THREE.UnsignedByteType)
+      .load('https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/equirectangular/royal_esplanade_1k.hdr', function (texture) {
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        pmremGenerator.compileEquirectangularShader();
+        const envMap = pmremGenerator.fromEquirectangular(texture).texture;
+
+        scene.environment = envMap;
+        // scene.background = envMap; // Uncomment to make HDRI visible in background
+        
+        texture.dispose();
+        pmremGenerator.dispose();
+      });
+  }
+
   // --- Tile Model ---
   createTileModel();
 
@@ -272,15 +289,7 @@ function createTileModel() {
   scene.add(tileMesh);
 
   // --- Environment sphere for reflections on glossy tiles ---
-  if (isGlossy) {
-    const envGeometry = new THREE.SphereGeometry(20, 32, 32);
-    const envMaterial = new THREE.MeshBasicMaterial({
-      color: 0xf0ebe5,
-      side: THREE.BackSide,
-    });
-    const envMesh = new THREE.Mesh(envGeometry, envMaterial);
-    scene.add(envMesh);
-  }
+  // Removed basic sphere, using HDRI for realistic reflections instead
 }
 
 function setupViewerControls() {
